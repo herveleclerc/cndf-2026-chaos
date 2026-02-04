@@ -1,0 +1,32 @@
+# --- Version Control ---
+.git
+.gitignore
+.dockerignore
+
+# --- IDE & Settings ---
+.vscode
+.idea
+.DS_Store
+*.md
+
+# --- Build Artifacts Locaux ---
+# On ne veut pas copier le binaire compilé sur ton Mac/PC dans l'image Linux
+game-controller
+game-controller.exe
+vendor/
+
+# --- Fichiers Kubernetes & Infrastructure ---
+# On n'a pas besoin des manifestes de déploiement DANS l'image de l'app
+# (Sauf si ton code Go lit ces fichiers spécifiques, mais ici ils sont montés via ConfigMap)
+k8s/
+docker-compose.yml
+prometheus.yml
+*.yaml
+
+# --- Documentation ---
+# Pas besoin des slides ou notes dans le conteneur
+docs/
+slides/
+README.md
+
+# IMPORTANT : On GARDE 'static/' et 'main.go' car ils sont nécessaires au build.

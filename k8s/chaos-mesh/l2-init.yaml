@@ -1,0 +1,16 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: level2-symptom-loss
+  namespace: shop
+spec:
+  action: loss
+  mode: all
+  selector:
+    labelSelectors:
+      app: productcatalogservice
+  loss:
+    loss: "60"
+    correlation: "0"
+  duration: "15m"
+  direction: to

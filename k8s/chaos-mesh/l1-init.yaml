@@ -1,0 +1,15 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: StressChaos
+metadata:
+  name: level1-symptom-cpu
+  namespace: shop
+spec:
+  mode: all
+  selector:
+    labelSelectors:
+      app: frontend
+  stressors:
+    cpu:
+      workers: 2
+      load: 50
+  duration: "15m"

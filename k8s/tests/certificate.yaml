@@ -1,0 +1,12 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: my-chaos-caas-fr-tls
+  namespace: cndf-2026-chaos
+spec:
+  secretName: my.chaos.caas.fr-tls
+  issuerRef:
+    name: le
+    kind: ClusterIssuer
+  dnsNames:
+  - my.chaos.caas.fr

@@ -1,0 +1,19 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: web-gateway
+  namespace: cndf-2026-chaos
+spec:
+  gatewayClassName: cilium
+  listeners:
+  - name: https
+    protocol: HTTPS
+    port: 443
+    hostname: my.chaos.caas.fr
+    tls:
+      mode: Terminate
+      certificateRefs:
+      - kind: Secret
+        name: my.chaos.caas.fr-tls
+        namespace: cndf-2026-chaos
+

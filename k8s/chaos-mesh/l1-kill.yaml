@@ -1,0 +1,16 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: Schedule
+metadata:
+  name: level1-fail-kill-loop
+  namespace: shop
+spec:
+  schedule: "@every 10s"
+  type: "PodChaos"
+  historyLimit: 1
+  concurrencyPolicy: "Forbid"
+  podChaos:
+    action: pod-kill
+    mode: one
+    selector:
+      labelSelectors:
+        app: frontend

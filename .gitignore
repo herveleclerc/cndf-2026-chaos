@@ -1,0 +1,37 @@
+# --- Binaires et Compilation Go ---
+# Le binaire final généré localement
+game-controller
+game-controller.exe
+*.exe
+*.test
+*.out
+
+# Dossier de dépendances (si tu utilises go modules, on ne commit pas vendor habituellement)
+vendor/
+
+# --- IDE et OS ---
+# Mac
+.DS_Store
+# Windows
+Thumbs.db
+# VS Code
+.vscode/
+# IntelliJ / GoLand
+.idea/
+*.iml
+
+# --- Fichiers Sensibles & Config Locale ---
+# Fichiers d'environnement (clés API, secrets) - CRITIQUE pour une démo !
+*.env
+.env.local
+
+# --- Docker & K8s Temporaires ---
+# Logs ou data temporaires
+*.log
+tmp/
+temp/
+
+# Si tu as un dossier pour tester le chaos en local qui ne doit pas aller sur git
+chaos-mock/
+
+token.cf

@@ -1,0 +1,14 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: wild-chaos-leclerc-biz
+  namespace: cndf-2026-chaos
+spec:
+  secretName: wild.chaos.leclerc.biz-certificate-tls
+  issuerRef:
+    name: le-aw-gateway
+    kind: ClusterIssuer
+  dnsNames:
+  - "chaos.leclerc.biz"
+  - "*.chaos.leclerc.biz"
+

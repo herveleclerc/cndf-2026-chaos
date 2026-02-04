@@ -1,0 +1,33 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: gateway-wildcard
+  namespace:  cndf-2026-chaos
+  annotations:
+    cert-manager.io/cluster-issuer: le-aw-gateway
+    external-dns.alpha.kubernetes.io/hostname: "chaos.leclerc.biz,*.chaos.leclerc.biz"
+spec:
+  gatewayClassName: cilium
+  infrastructure:
+    annotations:
+      external-dns.alpha.kubernetes.io/hostname: "*.chaos.leclerc.biz"
+  listeners:
+    - name: https
+      hostname: "*.chaos.leclerc.biz"
+      port: 443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+        - name: wild.chaos.leclerc.biz-certificate-tls
+      allowedRoutes:
+        namespaces:
+          from: All
+    - name: http
+      hostname: "*.chaos.leclerc.biz"
+      port: 80
+      protocol: HTTP
+      allowedRoutes:
+        namespaces:
+          from: All
+

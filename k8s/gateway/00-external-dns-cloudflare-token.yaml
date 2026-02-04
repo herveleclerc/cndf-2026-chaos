@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: external-dns-cloudflare-token
+  namespace: external-dns
+stringData:
+  api-token: "uNCoAsVERVi_UtY91n_Hl1GgmxiA8-Yp0s11ycZ5"

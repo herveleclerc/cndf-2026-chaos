@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SRE Emergency Console</title>
+    <style>
+        body {
+            background-color: #0f0f0f;
+            color: #e0e0e0;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #ff3333;
+            border: 2px solid #ff3333;
+            padding: 10px;
+            text-transform: uppercase;
+        }
+
+        .scenario-box {
+            background: #1a1a1a;
+            border: 1px solid #444;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .symptom {
+            color: #ffcc00;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .btn-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        button {
+            background: #222;
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            padding: 15px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Courier New', monospace;
+            text-align: left;
+        }
+
+        button:hover {
+            background: #00ff00;
+            color: #000;
+        }
+
+        button:disabled {
+            border-color: #555;
+            color: #555;
+            cursor: not-allowed;
+        }
+
+        .waiting {
+            font-style: italic;
+            color: #666;
+            margin-top: 50px;
+        }
+
+        #status-msg {
+            color: #00ff00;
+            margin-top: 10px;
+            height: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🚨 K8s Incident Response 🚨</h1>
+
+        <div id="game-interface" style="display:none;">
+            <div class="scenario-box">
+                <h2 id="level-title">Niveau 1</h2>
+                <p id="level-desc" class="symptom">Description...</p>
+            </div>
+
+            <div class="btn-container" id="buttons">
+                <!-- Boutons générés par JS -->
+            </div>
+            <div id="status-msg"></div>
+        </div>
+
+        <div id="waiting-screen" class="waiting">
+            En attente du Game Master...<br>
+            (Le scénario va se charger automatiquement)
+            <br><br>
+            <img src="qr-code.png" alt="QR Code" style="max-width: 250px; border: 10px solid white; border-radius: 10px;">
+        </div>
+    </div>
+
+    <script>
+        const scenarios = {
+            1: {
+                title: "Niveau 1 : Le Slow Burn 🔥",
+                desc: "⚠️ Latence API : 50ms ➔ 2s.<br>Les utilisateurs hurlent sur Twitter.",
+                options: [
+                    { id: "A", text: "[A] Scale-Out (Ajouter des réplicas)" },
+                    { id: "B", text: "[B] Vertical Scale (Augmenter CPU)" },
+                    { id: "C", text: "[C] Restart (On/Off)" }
+                ]
+            },
+            2: {
+                title: "Niveau 2 : Le Split Brain 🧠",
+                desc: "⚠️ Erreurs 500 massives.<br>Le Frontend ne parle plus à la DB.",
+                options: [
+                    { id: "A", text: "[A] Flush IP Tables / Restart CNI" },
+                    { id: "B", text: "[B] Rollback Application (v-1)" },
+                    { id: "C", text: "[C] Ouvrir les vannes (Allow-All)" }
+                ]
+            },
+            3: {
+                title: "Niveau 3 : L'Apocalypse 💀",
+                desc: "⚠️ Un nœud complet est tombé.<br>Services critiques indisponibles.",
+                options: [
+                    { id: "A", text: "[A] Forcer Reboot du noeud" },
+                    { id: "B", text: "[B] Provisionner nouveau nœud" },
+					{ id: "C", text: "[C] Ne rien faire (Laisser K8s gérer)" }
+                ]
+            }
+        };
+
+        let currentLevel = 0;
+
+        function updateUI(level) {
+            if (level === 0) {
+                document.getElementById('game-interface').style.display = 'none';
+                document.getElementById('waiting-screen').style.display = 'block';
+                return;
+            }
+
+            // Si c'est le même niveau qu'avant, on ne redessine pas tout (évite le clignotement)
+            // Sauf si c'est la première initialisation
+            const titleEl = document.getElementById('level-title');
+            const data = scenarios[level];
+
+            // Si on change de niveau ou qu'on charge pour la première fois
+            if (titleEl.innerText !== data.title) {
+                document.getElementById('waiting-screen').style.display = 'none';
+                document.getElementById('game-interface').style.display = 'block';
+
+                titleEl.innerText = data.title;
+                document.getElementById('level-desc').innerHTML = data.desc;
+
+                const btnContainer = document.getElementById('buttons');
+                btnContainer.innerHTML = ''; // Nettoyage des vieux boutons
+                const msg = document.getElementById('status-msg');
+                msg.innerText = ''; // Reset message
+
+                // Vérifier si l'utilisateur a DÉJÀ voté pour ce niveau spécifique
+                const hasVoted = localStorage.getItem(`has_voted_level_${level}`);
+
+                data.options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.innerText = opt.text;
+                    btn.onclick = () => vote(opt.id);
+
+                    // Si déjà voté, on désactive le bouton visuellement
+                    if (hasVoted) {
+                        btn.disabled = true;
+                    }
+                    btnContainer.appendChild(btn);
+                });
+
+                if (hasVoted) {
+                    msg.innerText = "> Vous avez déjà voté pour ce niveau.";
+                }
+            }
+        }
+
+        function vote(option) {
+            // 1. Désactiver les boutons immédiatement (UI Feedback)
+            const buttons = document.querySelectorAll('#buttons button');
+            buttons.forEach(b => b.disabled = true);
+
+            fetch(`/api/vote?level=${currentLevel}&option=${option}`, { method: 'POST' })
+                .then(() => {
+                    const msg = document.getElementById('status-msg');
+                    msg.innerText = `> Vote ${option} envoyé ! En attente des conséquences...`;
+
+                    // 2. Enregistrer le vote dans le stockage du navigateur
+                    localStorage.setItem(`has_voted_level_${currentLevel}`, 'true');
+                })
+                .catch(err => {
+                    // Si erreur réseau, on réactive pour laisser une chance
+                    const msg = document.getElementById('status-msg');
+                    msg.innerText = "> Erreur connexion ! Réessayez.";
+                    buttons.forEach(b => b.disabled = false);
+                });
+        }
+
+        // Polling pour vérifier si le Game Master a changé le niveau
+        setInterval(() => {
+            fetch('/api/game-state')
+                .then(res => res.json())
+                .then(data => {
+                    // Si le niveau change, ou si c'est le chargement initial
+                    if (data.level !== currentLevel) {
+                        currentLevel = data.level;
+                        updateUI(currentLevel);
+                    }
+                });
+        }, 1000); // Polling toutes les secondes pour être réactif
+    </script>
+
+
+
+</body>
+
+</html>

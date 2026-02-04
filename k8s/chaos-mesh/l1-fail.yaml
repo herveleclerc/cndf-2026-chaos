@@ -1,0 +1,16 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: level1-fail-latency
+  namespace: shop
+spec:
+  action: delay
+  mode: all
+  selector:
+    labelSelectors:
+      app: frontend
+  delay:
+    latency: "2000ms"
+    correlation: "100"
+  duration: "5m"
+  direction: to

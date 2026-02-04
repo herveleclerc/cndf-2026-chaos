@@ -1,0 +1,16 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: level2-fail-total
+  namespace: shop
+spec:
+  action: loss
+  mode: all
+  selector:
+    labelSelectors:
+      app: productcatalogservice
+  loss:
+    loss: "100"
+    correlation: "100"
+  duration: "5m"
+  direction: to

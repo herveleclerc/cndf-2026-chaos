@@ -1,0 +1,90 @@
+# values.yaml pour External-DNS
+# Helm chart: https://github.com/kubernetes-sigs/external-dns
+
+# Provider Cloudflare
+provider: cloudflare
+
+# Sources à surveiller - Gateway API
+sources:
+  - gateway-httproute
+  - service
+
+# Configuration du domaine
+domainFilters:
+  - leclerc.biz
+
+# Policy de synchronisation
+policy: sync  # 'sync' pour créer/modifier/supprimer, 'upsert-only' pour créer/modifier uniquement
+
+# Registry pour garder trace des enregistrements créés
+registry: txt
+txtOwnerId: k8s-gateway-chaos
+txtPrefix: _external-dns.
+
+# Cloudflare - ne pas proxifier par défaut
+cloudflare:
+  proxied: false
+  # Si vous voulez proxifier certains enregistrements :
+  # proxied: true
+
+# Intervalle de synchronisation
+interval: 1m
+
+# Trigger loop on create/update/delete events en plus de l'intervalle
+triggerLoopOnEvent: true
+
+# Log level
+logLevel: debug
+logFormat: text
+
+# Service Account
+serviceAccount:
+  create: true
+  name: external-dns
+  annotations: {}
+
+# RBAC
+rbac:
+  create: true
+
+# Env variables pour Cloudflare API Token
+env:
+  - name: CF_API_TOKEN
+    valueFrom:
+      secretKeyRef:
+        name: external-dns-cloudflare-token
+        key: api-token
+
+# Resources
+resources:
+  limits:
+    memory: 128Mi
+  requests:
+    cpu: 25m
+    memory: 64Mi
+
+# Security context
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 65534
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+# Pod security context
+podSecurityContext:
+  fsGroup: 65534
+  seccompProfile:
+    type: RuntimeDefault
+
+# Deployment strategy
+deploymentStrategy:
+  type: Recreate
+
+# Extra arguments (optionnels)
+extraArgs:
+  # Ignorer les enregistrements TXT externes
+  - --ignore-ingress-tls-spec
+  # Dry-run pour tester sans modifier (à retirer en prod)
+  # - --dry-run=true

@@ -1,0 +1,7 @@
+[worker.oci]
+  enabled = true
+  gc = true
+  gckeepstorage = 20000 
+
+[worker.containerd]
+  enabled = false 

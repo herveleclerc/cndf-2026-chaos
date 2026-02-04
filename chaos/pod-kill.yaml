@@ -1,0 +1,14 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: PodChaos
+metadata:
+  name: pod-kill-demo
+  namespace: default
+spec:
+  action: pod-kill
+  mode: one # Tue un pod au hasard périodiquement
+  duration: "60s"
+  scheduler:
+    cron: "@every 5s"
+  selector:
+    labelSelectors:
+      "app": "target-app" # Ton app démo

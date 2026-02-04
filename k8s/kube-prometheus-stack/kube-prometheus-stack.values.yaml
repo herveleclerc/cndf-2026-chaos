@@ -1,0 +1,35 @@
+prometheus:
+  prometheusSpec:
+     scrapeInterval: 5s
+     evaluationInterval: 5s
+kubelet:
+  serviceMonitor:
+    interval: 5s
+
+# Configuration pour Kube-State-Metrics (C'est lui qui donne le statut "Running/CrashLoop")
+# CRUCIAL pour tes compteurs de Pods Alive !
+kubeStateMetrics:
+  serviceMonitor:
+    interval: 5s
+
+# Configuration pour Node Exporter (CPU global des noeuds)
+nodeExporter:
+  serviceMonitor:
+    interval: 5s
+
+# Configuration Grafana (Optionnel mais recommandé)
+grafana:
+  # Permet de rafraîchir le dashboard plus vite
+  grafana.ini:
+    dashboards:
+      min_refresh_interval: 1s
+  
+  persistence:
+    enabled: true
+    type: sts
+    storageClassName: "default"
+    accessModes:
+      - ReadWriteOnce
+    size: 10Gi
+    finalizers:
+      - kubernetes.io/pvc-protection
